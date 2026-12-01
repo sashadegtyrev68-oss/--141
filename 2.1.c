@@ -9,8 +9,8 @@
 #define MENU_TEXT_GEOM       "Среднее геометрическое модулей"
 #define MENU_TEXT_BOTH       "Оба значения"
 #define MENU_PROMPT          "Ваш выбор: "
-#define MSG_INVALID_NUM      "Ошибка: ввод должен быть числом. Попробуйте снова.\n"
-#define MSG_INVALID_CHOICE   "Ошибка: нужно выбрать 1, 2 или 3. Попробуйте снова.\n"
+#define MSG_INVALID_NUM      "Ошибка: ввод должен быть числом.\n"
+#define MSG_INVALID_CHOICE   "Ошибка: нужно выбрать 1, 2 или 3.\n"
 #define MSG_RESULT_HEADER    "\n--- Результаты ---\n"
 #define MSG_ARITH_RESULT     "Среднее арифметическое кубов = %lf\n"
 #define MSG_GEOM_RESULT      "Среднее геометрическое модулей = %lf\n"
@@ -25,36 +25,24 @@ typedef enum
 
 /**
  * @brief вычисляет среднее арифметическое кубов двух чисел
- * @param a - первое число
- * @param b - второе число
- * @return среднее арифметическое кубов
  */
 double getArithmeticMeanOfCubes(const double a, const double b);
 
 /**
  * @brief вычисляет среднее геометрическое модулей двух чисел
- * @param a - первое число
- * @param b - второе число
- * @return среднее геометрическое модулей
  */
 double getGeometricMeanOfAbs(const double a, const double b);
 
 /**
- * @brief считывает число с клавиатуры с проверкой ввода
- * @return введенное значение типа double
+ * @brief считывает число с клавиатуры (одна попытка, без циклов)
  */
 double getValue(void);
 
 /**
- * @brief считывает выбор пользователя с проверкой ввода
- * @return корректный выбор (1, 2 или 3)
+ * @brief считывает выбор пользователя (одна попытка, без циклов)
+ * @return введенный номер; 0, если scanf не смог прочитать число
  */
 int getChoice(void);
-
-/**
- * @brief очищает буфер ввода до конца строки
- */
-void clearInputBuffer(void);
 
 /**
  * @brief точка входа в программу
@@ -62,14 +50,10 @@ void clearInputBuffer(void);
  */
 int main(void)
 {
-    double a = 0.0, b = 0.0;
-    int choice = 0;
-
-    /* Ввод чисел с проверкой */
     printf(PROMPT_FIRST_NUM);
-    a = getValue();
+    double a = getValue();
     printf(PROMPT_SECOND_NUM);
-    b = getValue();
+    double b = getValue();
 
     /* Вывод меню: номер из enum, текст из константы */
     printf(MENU_TITLE);
@@ -78,18 +62,29 @@ int main(void)
     printf("%d. %s\n", CHOICE_BOTH,       MENU_TEXT_BOTH);
     printf(MENU_PROMPT);
 
-    /* Выбор формулы с проверкой */
-    choice = getChoice();
+    int choice = getChoice();
 
-    /* Вызов функций и вывод результатов */
     printf(MSG_RESULT_HEADER);
-    if (choice == CHOICE_ARITHMETIC || choice == CHOICE_BOTH)
+
+    switch (choice)
     {
-        printf(MSG_ARITH_RESULT, getArithmeticMeanOfCubes(a, b));
-    }
-    if (choice == CHOICE_GEOMETRIC || choice == CHOICE_BOTH)
-    {
-        printf(MSG_GEOM_RESULT, getGeometricMeanOfAbs(a, b));
+        case CHOICE_ARITHMETIC:
+            printf(MSG_ARITH_RESULT, getArithmeticMeanOfCubes(a, b));
+            break;
+
+        case CHOICE_GEOMETRIC:
+            printf(MSG_GEOM_RESULT, getGeometricMeanOfAbs(a, b));
+            break;
+
+        case CHOICE_BOTH:
+            printf(MSG_ARITH_RESULT, getArithmeticMeanOfCubes(a, b));
+            printf(MSG_GEOM_RESULT, getGeometricMeanOfAbs(a, b));
+            break;
+
+        default:
+            /* Сюда попадает и выход за 1..3, и нечисловой ввод */
+            printf(MSG_INVALID_CHOICE);
+            return 1;
     }
 
     return 0;
@@ -112,55 +107,35 @@ double getGeometricMeanOfAbs(const double a, const double b)
 }
 
 /**
- * @brief считывание числа с проверкой
+ * @brief считывание числа
  */
 double getValue(void)
 {
     double value = 0.0;
     int scanned = 0;
 
-    do
+    scanned = scanf("%lf", &value);
+    if (scanned != 1)
     {
-        scanned = scanf("%lf", &value);
-        if (scanned != 1)
-        {
-            printf(MSG_INVALID_NUM);
-            clearInputBuffer();
-        }
-    } while (scanned != 1);
+        printf(MSG_INVALID_NUM);
+    }
 
     return value;
 }
 
 /**
- * @brief считывание выбора с проверкой
+ * @brief считывание выбора
  */
 int getChoice(void)
 {
     int choice = 0;
     int scanned = 0;
 
-    do
+    scanned = scanf("%d", &choice);
+    if (scanned != 1)
     {
-        scanned = scanf("%d", &choice);
-        if (scanned != 1 || choice < CHOICE_ARITHMETIC || choice > CHOICE_BOTH)
-        {
-            printf(MSG_INVALID_CHOICE);
-            clearInputBuffer();
-        }
-    } while (scanned != 1 || choice < CHOICE_ARITHMETIC || choice > CHOICE_BOTH);
+        choice = 0; 
+    }
 
     return choice;
-}
-
-/**
- * @brief выбрасывает из буфера ввода всё до конца строки
- */
-void clearInputBuffer(void)
-{
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF)
-    {
-  
-    }
 }
