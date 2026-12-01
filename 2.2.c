@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <math.h>
+#include <float.h> 
 
 /** ==================== Именованные константы ==================== */
 #define PROMPT_X             "Введите значение x: "
@@ -11,19 +12,20 @@
 
 /**
  * @brief вычисляет значение функции y по заданной формуле
- * @param x - значение аргумента
- * @param a - константа
- * @return значение функции y
  */
 double computeY(const double x, const double a);
 
 /**
  * @brief считывает значение с клавиатуры
  * @param prompt - сообщение для пользователя; допускается NULL
- *                 (тогда промпт не печатается)
- * @return введенное значение типа double
  */
 double getValue(const char* prompt);
+
+/**
+ * @brief проверяет, приведёт ли вычисление к делению на ноль
+ * @return 1, если x < 4 и x практически равен нулю, иначе 0
+ */
+int isDivByZero(const double x);
 
 /**
  * @brief точка входа в программу
@@ -32,23 +34,19 @@ double getValue(const char* prompt);
 int main(void)
 {
     const double A = 2.1;
-    double x = 0.0;
-    double y = 0.0;
 
-    /* Ввод данных с проверкой */
-    x = getValue(PROMPT_X);
+    double x = getValue(PROMPT_X);
 
-    /* Проверка: при x < 4 нельзя делить на ноль */
-    if (x < 4.0 && x == 0.0)
+    
+    if (isDivByZero(x))
     {
         printf(MSG_DIV_BY_ZERO);
         return 1;
     }
 
-    /* Вычисление y с ветвлением */
-    y = computeY(x, A);
+    
+    double y = computeY(x, A);
 
-    /* Вывод результата */
     printf(MSG_RESULT_HEADER);
     printf(MSG_XA, x, A);
     printf(MSG_Y, y);
@@ -74,15 +72,20 @@ double computeY(const double x, const double a)
 }
 
 /**
+ * @brief double с нулём сравнивается через fabs и DBL_EPSILON, не через ==
+ */
+int isDivByZero(const double x)
+{
+    return x < 4.0 && fabs(x) < DBL_EPSILON;
+}
+
+/**
  * @brief считывание значения с клавиатуры
- *        - проверяет, что указатель prompt непустой;
- *        - проверяет корректность ввода через scanf
  */
 double getValue(const char* prompt)
 {
+    
     double value = 0.0;
-    int scanned = 0;
-    int c = 0; 
 
     /* printf("%s", NULL) — UB, поэтому печатаем только если prompt != NULL. */
     if (prompt != NULL)
@@ -90,15 +93,11 @@ double getValue(const char* prompt)
         printf("%s", prompt);
     }
 
-    scanned = scanf("%lf", &value);
+    
+    int scanned = scanf("%lf", &value);
     if (scanned != 1)
     {
         printf(MSG_INVALID_NUM);
-        /* чистим буфер до конца строки */
-        while ((c = getchar()) != '\n' && c != EOF)
-        {
-            /* пустое тело: читаем и выбрасываем */
-        }
     }
 
     return value;
