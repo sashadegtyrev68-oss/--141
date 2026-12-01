@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <math.h>
+#include <float.h>  
 
 /**
  * @brief считывает значение с клавиатуры
@@ -15,9 +17,15 @@ int isSidesPositive(const double a, const double b, const double c);
 
 /**
  * @brief проверяет существование треугольника по неравенству треугольника
- * @return 1 если треугольник существует, 0 иначе
+ * @return 1 если треугольник НЕ существует, 0 иначе
  */
 int isTriangleInvalid(const double a, const double b, const double c);
+
+/**
+ * @brief сравнивает два double с относительным эпсилон-зазором
+ * @return 1, если значения практически равны, иначе 0
+ */
+int isEqualDouble(const double u, const double v);
 
 /**
  * @brief определяет, является ли треугольник прямоугольным
@@ -64,12 +72,11 @@ int main(void)
 }
 
 /**
- * @brief считывание значения с клавиатуры (без циклов)
+ * @brief считывание значения с клавиатуры 
  */
 double getValue(const char* prompt)
 {
     double value = 0.0;
-    int scanned = 0;
 
     if (prompt == NULL)
     {
@@ -79,7 +86,7 @@ double getValue(const char* prompt)
 
     printf("%s", prompt);
 
-    scanned = scanf("%lf", &value);
+    int scanned = scanf("%lf", &value);
     if (scanned != 1)
     {
         printf("Некорректный ввод, ожидалось число.\n");
@@ -93,14 +100,21 @@ int isSidesPositive(const double a, const double b, const double c)
     return a > 0.0 && b > 0.0 && c > 0.0;
 }
 
-
 int isTriangleInvalid(const double a, const double b, const double c)
 {
     return a + b <= c || a + c <= b || b + c <= a;
 }
 
 /**
- * @brief определение прямоугольности треугольника по теореме Пифагора
+ * @brief относительное сравнение double
+ */
+int isEqualDouble(const double u, const double v)
+{
+    return fabs(u - v) <= DBL_EPSILON * fmax(fabs(u), fabs(v));
+}
+
+/**
+ * @brief определение прямоугольности по теореме Пифагора.
  */
 double isRightTriangle(const double a, const double b, const double c)
 {
@@ -121,10 +135,5 @@ double isRightTriangle(const double a, const double b, const double c)
         leg2 = b;
     }
 
-    if (leg1 * leg1 + leg2 * leg2 == hyp * hyp)
-    {
-        return hyp;
-    }
-
-    return 0.0;
+    return isEqualDouble(leg1 * leg1 + leg2 * leg2, hyp * hyp) ? hyp : 0.0;
 }
