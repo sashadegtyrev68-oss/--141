@@ -24,29 +24,53 @@ typedef enum
 } CalculationChoice;
 
 /**
- * @brief вычисляет среднее арифметическое кубов двух чисел
+ * @brief Вычисляет среднее арифметическое кубов двух чисел
+ *
+ * Формула: (a^3 + b^3) / 2
+ *
+ * @param a первое число
+ * @param b второе число
+ * @return среднее арифметическое кубов чисел a и b
  */
 double getArithmeticMeanOfCubes(const double a, const double b);
 
 /**
- * @brief вычисляет среднее геометрическое модулей двух чисел
+ * @brief Вычисляет среднее геометрическое модулей двух чисел
+ *
+ * Формула: sqrt(|a| * |b|)
+ *
+ * @param a первое число
+ * @param b второе число
+ * @return среднее геометрическое модулей чисел a и b
  */
 double getGeometricMeanOfAbs(const double a, const double b);
 
 /**
- * @brief считывает число с клавиатуры (одна попытка, без циклов)
+ * @brief Считывает число с клавиатуры
+ *
+ * При некорректном вводе выводит сообщение об ошибке
+ * и завершает программу с кодом 1
+ *
+ * @return введённое пользователем число
  */
 double getValue(void);
 
 /**
- * @brief считывает выбор пользователя (одна попытка, без циклов)
- * @return введенный номер; 0, если scanf не смог прочитать число
+ * @brief Считывает выбор пользователя
+ *
+ * При некорректном вводе возвращает 0
+ *
+ * @return введённый номер пункта меню; 0, если scanf не смог прочитать число
  */
 int getChoice(void);
 
 /**
- * @brief точка входа в программу
- * @return 0, если программа выполнена корректно
+ * @brief Точка входа в программу
+ *
+ * Считывает два числа, выводит меню, по выбору пользователя
+ * вычисляет и выводит одно или оба значения
+ *
+ * @return 0, если программа выполнена корректно; 1 при ошибке
  */
 int main(void)
 {
@@ -91,7 +115,11 @@ int main(void)
 }
 
 /**
- * @brief вычисление среднего арифметического кубов: (a^3 + b^3) / 2
+ * @brief Вычисление среднего арифметического кубов: (a^3 + b^3) / 2
+ *
+ * @param a первое число
+ * @param b второе число
+ * @return (a^3 + b^3) / 2
  */
 double getArithmeticMeanOfCubes(const double a, const double b)
 {
@@ -99,7 +127,11 @@ double getArithmeticMeanOfCubes(const double a, const double b)
 }
 
 /**
- * @brief вычисление среднего геометрического модулей: sqrt(|a| * |b|)
+ * @brief Вычисление среднего геометрического модулей: sqrt(|a| * |b|)
+ *
+ * @param a первое число
+ * @param b второе число
+ * @return sqrt(|a| * |b|)
  */
 double getGeometricMeanOfAbs(const double a, const double b)
 {
@@ -107,34 +139,36 @@ double getGeometricMeanOfAbs(const double a, const double b)
 }
 
 /**
- * @brief считывание числа
+ * @brief Считывание числа с клавиатуры
+ * @return введённое число
  */
 double getValue(void)
 {
     double value = 0.0;
-    int scanned = 0;
+    int scanned = scanf("%lf", &value);
 
-    scanned = scanf("%lf", &value);
     if (scanned != 1)
     {
         printf(MSG_INVALID_NUM);
+        return 1;  
     }
 
     return value;
 }
 
 /**
- * @brief считывание выбора
+ * @brief Считывание выбора пользователя
+ *
+ * @return введённый номер; 0, если scanf не смог прочитать число
  */
 int getChoice(void)
 {
     int choice = 0;
-    int scanned = 0;
+    int scanned = scanf("%d", &choice);
 
-    scanned = scanf("%d", &choice);
     if (scanned != 1)
     {
-        choice = 0; 
+        choice = 0;
     }
 
     return choice;
