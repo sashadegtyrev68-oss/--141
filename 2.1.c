@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <math.h>
+#include <stdlib.h>
 
 /** ==================== Именованные константы ==================== */
 #define PROMPT_FIRST_NUM     "Введите первое число (a): "
@@ -46,19 +47,16 @@ double getArithmeticMeanOfCubes(const double a, const double b);
 double getGeometricMeanOfAbs(const double a, const double b);
 
 /**
- * @brief Считывает число с клавиатуры
+ * @brief Считывает число с клавиатуры (одна попытка, без циклов)
  *
- * При некорректном вводе выводит сообщение об ошибке
- * и завершает программу с кодом 1
+ * При некорректном вводе выводит сообщение об ошибке и завершает программу
  *
  * @return введённое пользователем число
  */
 double getValue(void);
 
 /**
- * @brief Считывает выбор пользователя
- *
- * При некорректном вводе возвращает 0
+ * @brief Считывает выбор пользователя (одна попытка, без циклов)
  *
  * @return введённый номер пункта меню; 0, если scanf не смог прочитать число
  */
@@ -79,7 +77,6 @@ int main(void)
     printf(PROMPT_SECOND_NUM);
     double b = getValue();
 
-    /* Вывод меню: номер из enum, текст из константы */
     printf(MENU_TITLE);
     printf("%d. %s\n", CHOICE_ARITHMETIC, MENU_TEXT_ARITH);
     printf("%d. %s\n", CHOICE_GEOMETRIC,  MENU_TEXT_GEOM);
@@ -106,7 +103,6 @@ int main(void)
             break;
 
         default:
-            /* Сюда попадает и выход за 1..3, и нечисловой ввод */
             printf(MSG_INVALID_CHOICE);
             return 1;
     }
@@ -140,6 +136,9 @@ double getGeometricMeanOfAbs(const double a, const double b)
 
 /**
  * @brief Считывание числа с клавиатуры
+ *
+ * При ошибке ввода выводит сообщение и завершает программу
+ *
  * @return введённое число
  */
 double getValue(void)
@@ -150,7 +149,7 @@ double getValue(void)
     if (scanned != 1)
     {
         printf(MSG_INVALID_NUM);
-        return 1;  
+        exit(1);
     }
 
     return value;
