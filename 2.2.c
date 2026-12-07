@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <math.h>
-#include <float.h> 
+#include <float.h>
+#include <stdlib.h>
 
 /** ==================== Именованные константы ==================== */
 #define PROMPT_X             "Введите значение x: "
@@ -11,25 +12,43 @@
 #define MSG_Y                "y = %lf\n"
 
 /**
- * @brief вычисляет значение функции y по заданной формуле
+ * @brief Вычисляет значение функции y по заданной формуле
+ *
+ * Формула с ветвлением:
+ *   y = a/x + x²,  если x < 4
+ *   y = ax + x³,   если x >= 4
+ *
+ * @param x значение аргумента
+ * @param a значение параметра
+ * @return вычисленное значение функции y
  */
 double computeY(const double x, const double a);
 
 /**
- * @brief считывает значение с клавиатуры
- * @param prompt - сообщение для пользователя; допускается NULL
+ * @brief Считывает значение с клавиатуры
+ *
+ * При некорректном вводе выводит сообщение об ошибке
+ * и завершает программу
+ *
+ * @param prompt сообщение для пользователя; допускается NULL
+ * @return введённое пользователем значение
  */
 double getValue(const char* prompt);
 
 /**
- * @brief проверяет, приведёт ли вычисление к делению на ноль
+ * @brief Проверяет, приведёт ли вычисление к делению на ноль
+ *
+ * @param x значение аргумента
  * @return 1, если x < 4 и x практически равен нулю, иначе 0
  */
 int isDivByZero(const double x);
 
 /**
- * @brief точка входа в программу
- * @return 0, если программа выполнена корректно
+ * @brief Точка входа в программу
+ *
+ * Считывает x, проверяет на деление на ноль,
+ * вычисляет и выводит y
+ * @return 0, если программа выполнена корректно; 1 при ошибке
  */
 int main(void)
 {
@@ -37,14 +56,12 @@ int main(void)
 
     double x = getValue(PROMPT_X);
 
-    
     if (isDivByZero(x))
     {
         printf(MSG_DIV_BY_ZERO);
         return 1;
     }
 
-    
     double y = computeY(x, A);
 
     printf(MSG_RESULT_HEADER);
@@ -55,9 +72,11 @@ int main(void)
 }
 
 /**
- * @brief вычисление y по формуле с ветвлением
- *        y = a/x + x², если x < 4
- *        y = ax + x³, если x >= 4
+ * @brief Вычисление y по формуле с ветвлением.
+ *
+ * @param x значение аргумента
+ * @param a значение параметра
+ * @return вычисленное значение y
  */
 double computeY(const double x, const double a)
 {
@@ -72,7 +91,9 @@ double computeY(const double x, const double a)
 }
 
 /**
- * @brief double с нулём сравнивается через fabs и DBL_EPSILON, не через ==
+ * @brief Проверка деления на ноль через fabs и DBL_EPSILON
+ * @param x значение аргумента
+ * @return 1, если деление на ноль возможно, иначе 0
  */
 int isDivByZero(const double x)
 {
@@ -80,11 +101,12 @@ int isDivByZero(const double x)
 }
 
 /**
- * @brief считывание значения с клавиатуры
+ * @brief Считывание значения с клавиатуры
+ * @param prompt сообщение для пользователя; допускается NULL
+ * @return введённое значение
  */
 double getValue(const char* prompt)
 {
-    
     double value = 0.0;
 
     /* printf("%s", NULL) — UB, поэтому печатаем только если prompt != NULL. */
@@ -93,11 +115,11 @@ double getValue(const char* prompt)
         printf("%s", prompt);
     }
 
-    
     int scanned = scanf("%lf", &value);
     if (scanned != 1)
     {
         printf(MSG_INVALID_NUM);
+        exit(1);  
     }
 
     return value;
